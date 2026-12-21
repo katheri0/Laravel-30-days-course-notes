@@ -1,4 +1,3 @@
 # Laravel-30-days-course-notes
-the notes from Laracasts course 
-
-An obsidian vault.     
+Laracasts Laravel 30 days course Obsidian Vault.
+   
