@@ -38,20 +38,29 @@ Introduces form submission, request data, route organization, and cross-site req
 
 ```php
 // routes/web.php
-Route::get('/jobs/create', [JobController::class, 'create'])
-    ->name('jobs.create');
-
-Route::post('/jobs', [JobController::class, 'store'])
-    ->name('jobs.store');
+Route::get('/jobs/create',function() {
+return view('jobs.create');
+});
+  
+Route::post('/jobs', function () {
+Job::create([
+'employer_id' => 1,//<- this is hardcoded , not good .
+'title' => request('title'),
+'salary' => request('salary'),
+'company' => request('company'),
+]);
+return redirect('/jobs');
+});
 ```
 
 ```blade
-<form method="POST" action="{{ route('jobs.store') }}">
+<form method="POST" action='/jobs'>
     @csrf
 
     <label for="title">Job title</label>
     <input id="title" name="title" type="text">
-
+    <input id="salary " name="salary" type="text">
+    <input id="company " name="company" type="text">
     <button type="submit">Create job</button>
 </form>
 ```
