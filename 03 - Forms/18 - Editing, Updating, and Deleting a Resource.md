@@ -36,23 +36,58 @@ Extends CRUD by building the edit, update, and delete flows for a resource.
 > The code below is a study example showing the relevant Laravel 11 concept. It is not a verbatim transcript or a claim that Jeffrey typed this exact code.
 
 ```php
-Route::get('/jobs/{job}/edit', [JobController::class, 'edit'])
-    ->name('jobs.edit');
-Route::patch('/jobs/{job}', [JobController::class, 'update'])
-    ->name('jobs.update');
-Route::delete('/jobs/{job}', [JobController::class, 'destroy'])
-    ->name('jobs.destroy');
+  
+// edit page for jobs
+Route::get('/jobs/{id}/edit', function($id) {
+  
+$job = Job::find($id);
+return view('jobs.edit', ['job'=> $job]);
+});
+  
+// Update page for jobs
+Route::patch('/jobs/{id}', function($id) {
+// validate
+request()->validate([
+'title' =>['required','min:3'],
+'salary' =>['required'],
+'comapny' =>['required']
+]);
+// autharize (on hold for now)
+  
+// update
+$job = Job::findOrFail($id);
+  
+$job->update([
+'title' => request('title'),
+'salary' => request('salary'),
+'company' => request('company'),
+]);
+  
+// redirect
+return redirect('/jobs');
+  
+});
+  
+// Delete page for jobs
+Route::delete('/jobs/{id}', function($id) {
+// autharize (on hold for now)
+// delete
+Job::findOrFail($id)->delete();
+// redirect
+return redirect('/jobs');
+  
+});
 ```
 
 ```blade
-<form method="POST" action="{{ route('jobs.update', $job) }}">
+<form method="POST" action="jobs/{{$job->id}}">
     @csrf
     @method('PATCH')
     <input name="title" value="{{ old('title', $job->title) }}">
     <button type="submit">Save changes</button>
 </form>
 
-<form method="POST" action="{{ route('jobs.destroy', $job) }}">
+<form method="POST" action="jobs/">
     @csrf
     @method('DELETE')
     <button type="submit">Delete</button>
