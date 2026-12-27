@@ -36,46 +36,15 @@ Extends CRUD by building the edit, update, and delete flows for a resource.
 > The code below is a study example showing the relevant Laravel 11 concept. It is not a verbatim transcript or a claim that Jeffrey typed this exact code.
 
 ```php
-  
-// edit page for jobs
-Route::get('/jobs/{id}/edit', function($id) {
-  
-$job = Job::find($id);
-return view('jobs.edit', ['job'=> $job]);
-});
-  
-// Update page for jobs
-Route::patch('/jobs/{id}', function($id) {
-// validate
-request()->validate([
-'title' =>['required','min:3'],
-'salary' =>['required'],
-'comapny' =>['required']
-]);
-// autharize (on hold for now)
-  
-// update
-$job = Job::findOrFail($id);
-  
-$job->update([
-'title' => request('title'),
-'salary' => request('salary'),
-'company' => request('company'),
-]);
-  
-// redirect
-return redirect('/jobs');
-  
-});
-  
-// Delete page for jobs
-Route::delete('/jobs/{id}', function($id) {
-// autharize (on hold for now)
-// delete
-Job::findOrFail($id)->delete();
-// redirect
-return redirect('/jobs');
-  
+Route::controller(JobController::class)->group( function(){
+Route::get('/jobs', 'index');
+Route::get('/jobs/create','create');
+Route::post('/jobs','store');
+Route::get('/jobs/{job}', 'show');
+Route::get('/jobs/{job}/edit','edit')->middleware('auth')->can('edit','job');
+// Route::get('/jobs/{job}/edit','edit')->middleware('auth')->can('edit-job','job');
+Route::patch('/jobs/{job}','update');
+Route::delete('/jobs/{job}', 'destroy');
 });
 ```
 
